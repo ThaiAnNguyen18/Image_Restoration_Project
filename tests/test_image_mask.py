@@ -6,6 +6,7 @@ from PIL import Image
 
 from src.mask import create_square_mask, create_scratch_mask
 from src.image_processing import load_grayscale, save_image, restore_pixels
+from src.laplace_model import build_system
 
 
 def test_square_mask():
@@ -107,6 +108,18 @@ def test_tn1_masks_fixed():
         assert m[region].sum() == n               # đúng vị trí căn giữa, lệch 1 pixel cũng fail
 
 
+def test_mask_realistic():
+    m = np.load("data/masks/mask_realistic.npy")
+    assert m.dtype == np.uint8 and m.shape == (256, 256)
+    assert set(np.unique(m).tolist()) <= {0, 1}
+    assert m.sum() >= 50
+    assert m[0, :].sum() == 0 and m[-1, :].sum() == 0
+    assert m[:, 0].sum() == 0 and m[:, -1].sum() == 0   # không chạm mép ảnh
+    A, b, unknown = build_system(np.zeros((256, 256), dtype=np.float64), m)
+    assert A.shape == (int(m.sum()), int(m.sum()))
+    assert len(unknown) == int(m.sum())
+
+
 def test_restore_pixels_guards():
     img_u8 = np.arange(16, dtype=np.uint8).reshape(4, 4)
     mask = create_square_mask((4, 4), 1, 1, 2)
@@ -154,6 +167,7 @@ def run_tests():
     test_load_grayscale_rgb(); test_save_image_clips_and_rounds(); test_restore_pixels()
     test_images_smooth_vs_edges(); test_real_images(); test_tn1_masks_fixed()
     test_restore_pixels_guards(); test_save_image_mode_l(); test_mask_nonpositive_size()
+    test_mask_realistic()
     print("ALL IMAGE/MASK TESTS PASSED!")
 
 

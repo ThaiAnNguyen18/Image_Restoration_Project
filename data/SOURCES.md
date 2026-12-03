@@ -27,10 +27,11 @@
 | `mask_scratch_2x50.npy` | Vết xước 2×50 | (127, 103) | 100 | `.npy`, `uint8` 0/1, shape (256, 256) |
 | `mask_sq_10x10.npy` | Vuông 10×10 | (123, 123) | 100 | `.npy`, `uint8` 0/1, shape (256, 256) |
 | `mask_sq_30x30.npy` | Vuông 30×30 | (113, 113) | 900 | `.npy`, `uint8` 0/1, shape (256, 256) |
+| `mask_realistic.npy` | Vết xước cong (cung tròn, dày 2 px) | cung trong hộp (40, 60)–(210, 230), góc 200°→340° | 389 | `.npy`, `uint8` 0/1, shape (256, 256) |
 
-- Quy ước: `0` = pixel đã biết, `1` = pixel bị khuyết; cả 3 mask căn giữa ảnh 256×256, cách mép ≥ 1 pixel.
-- Sinh cố định bởi `scripts/generate_data.py` (dùng `create_scratch_mask` / `create_square_mask` từ `src/mask.py`), **lưu trước khi chạy thí nghiệm** (bảng thiết kế TN1, quy ước "cố định tái lập").
-- 3 mask này phục vụ **TN1** (ảnh hưởng hình dạng & kích thước vùng khuyết).
+- Quy ước: `0` = pixel đã biết, `1` = pixel bị khuyết; cả 4 mask đều nằm trong ảnh 256×256 và cách mép ≥ 1 pixel (3 mask đầu căn giữa).
+- Sinh cố định bởi `scripts/generate_data.py` (3 mask đầu dùng `create_scratch_mask` / `create_square_mask` từ `src/mask.py`; `mask_realistic` vẽ bằng `ImageDraw.arc` ngay trong script), **lưu trước khi chạy thí nghiệm** (bảng thiết kế TN1, quy ước "cố định tái lập").
+- 3 mask cố định phục vụ **TN1** (ảnh hưởng hình dạng & kích thước vùng khuyết); `mask_realistic` mô phỏng vết xước cong thực tế cho demo.
 
 ## 3. Ghi chú phát triển sau (Nhánh B)
 

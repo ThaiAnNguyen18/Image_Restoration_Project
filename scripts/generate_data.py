@@ -1,4 +1,4 @@
-"""Sinh dữ liệu cố định cho thực nghiệm: 2 ảnh PNG 256x256 và 3 mask TN1 (.npy).
+"""Sinh dữ liệu cố định cho thực nghiệm: 2 ảnh PNG 256x256 và 4 mask (.npy).
 
 Chạy từ thư mục gốc dự án:
     .venv/Scripts/python.exe scripts/generate_data.py
@@ -36,6 +36,19 @@ def make_edges_image() -> np.ndarray:
     return np.asarray(img, dtype=np.float64)
 
 
+def make_realistic_scratch_mask(shape: tuple = (SIZE, SIZE)) -> np.ndarray:
+    """Vết xước cong (cung tròn, dày 2px), cách mép ảnh >= 1 pixel."""
+    img = Image.new("L", shape, 0)
+    ImageDraw.Draw(img).arc([40, 60, 210, 230], start=200, end=340, fill=255, width=2)
+    mask = (np.asarray(img) > 0).astype(np.uint8)
+    # Chốt chặn: đúng kiểu/shape, chỉ 0/1, đủ dày, không pixel nào chạm mép ảnh
+    assert mask.dtype == np.uint8 and mask.shape == (SIZE, SIZE)
+    assert set(np.unique(mask).tolist()) <= {0, 1} and mask.sum() >= 50
+    assert mask[0, :].sum() == 0 and mask[-1, :].sum() == 0
+    assert mask[:, 0].sum() == 0 and mask[:, -1].sum() == 0
+    return mask
+
+
 def main() -> None:
     img1 = make_smooth_image()
     save_image(img1, str(DATA / "original" / "image1_smooth.png"))
@@ -51,6 +64,8 @@ def main() -> None:
          create_square_mask((SIZE, SIZE), 123, 123, 10)),
         ("mask_sq_30x30.npy", "square 30x30 @ (row=113, col=113)",
          create_square_mask((SIZE, SIZE), 113, 113, 30)),
+        ("mask_realistic.npy", "vết xước cong (cung 200°→340°, dày 2px)",
+         make_realistic_scratch_mask()),
     ]
     for name, desc, mask in masks:
         np.save(DATA / "masks" / name, mask)
