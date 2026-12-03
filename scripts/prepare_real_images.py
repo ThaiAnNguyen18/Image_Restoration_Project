@@ -1,7 +1,7 @@
 """Tải 2 ảnh thật từ Wikimedia Commons và cắt thành ảnh 256x256 grayscale.
 
 Quy tắc cắt (deterministic): chuyển grayscale -> duyệt cửa sổ 256x256 bước 8 px,
-chọn cửa sổ có số pixel nhảy |Δ| > 50 cực trị theo mode ('min' cho ảnh mượt,
+chọn cửa sổ có chỉ số edge>50 cực trị theo mode ('min' cho ảnh mượt,
 'max' cho ảnh nhiều cạnh); hòa bằng thì lấy cửa sổ trái-trên cùng.
 
 Chạy từ thư mục gốc dự án:
@@ -55,7 +55,7 @@ def download(url: str, dest: Path) -> Path:
 
 
 def edge_count(a: np.ndarray) -> int:
-    """Số cột có nhảy |Δ| > 50 theo trục dọc + theo trục ngang (đồng nghĩa với test)."""
+    """Số vị trí vượt 50 khi lấy cực đại dọc trục đầu của sai phân |Δ|, cộng cả hai trục (đồng nghĩa với test)."""
     d = np.abs(np.diff(a, axis=0)).max(axis=0)
     e = np.abs(np.diff(a, axis=1)).max(axis=0)
     return int((d > 50).sum() + (e > 50).sum())

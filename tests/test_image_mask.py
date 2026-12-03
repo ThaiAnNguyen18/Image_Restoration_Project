@@ -80,7 +80,7 @@ def test_images_smooth_vs_edges():
 
 
 def _edge_count(a: np.ndarray) -> int:
-    """Đếm 'năng lượng cạnh': số cột có nhảy |Δ| > 50 theo trục dọc + theo trục ngang."""
+    """Đếm 'năng lượng cạnh': với mỗi trục sai phân, lấy cực đại dọc trục đầu rồi đếm phần tử > 50; cộng cả hai trục."""
     d = np.abs(np.diff(a, axis=0)).max(axis=0)
     e = np.abs(np.diff(a, axis=1)).max(axis=0)
     return int((d > 50).sum() + (e > 50).sum())

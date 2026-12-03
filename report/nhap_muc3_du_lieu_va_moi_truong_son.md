@@ -13,8 +13,10 @@ Toàn bộ thực nghiệm dùng **4 ảnh grayscale $256 \times 256$** và **4 
 | :--- | :--- | :--- | :--- |
 | `image1_smooth.png` | Tự sinh | `scripts/generate_data.py` (`make_smooth_image`: hàm $\sin \cdot \cos$) | Nền mượt: $\max\|\Delta\| < 10$ giữa các pixel lân cận |
 | `image2_edges.png` | Tự sinh | `scripts/generate_data.py` (`make_edges_image`: bàn cờ 16 px + hình học) | Nhiều cạnh: $\geq 500$ pixel có $\|\Delta\| > 50$ |
-| `image3_real_smooth.png` | **Ảnh thật** | Wikimedia Commons — *Morning mist on lake* (Rosendahl), **Public domain** | Ảnh gốc 1280×960; cắt cửa sổ $(0, 136)$; **0** pixel $\|\Delta\| > 50$ |
-| `image4_real_edges.png` | **Ảnh thật** | Wikimedia Commons — *Red-brick-wall-texture-clean* (MartinThoma), **CC0** | Ảnh gốc 2560×1920; cắt cửa sổ $(1000, 984)$; **480** pixel $\|\Delta\| > 50$ |
+| `image3_real_smooth.png` | **Ảnh thật** | Wikimedia Commons — *Morning mist on lake* (Rosendahl), **Public domain** | Ảnh gốc 1280×960; cắt cửa sổ $(0, 136)$; chỉ số `edge>50` = **0** |
+| `image4_real_edges.png` | **Ảnh thật** | Wikimedia Commons — *Red-brick-wall-texture-clean* (MartinThoma), **CC0** | Ảnh gốc 2560×1920; cắt cửa sổ $(1000, 984)$; chỉ số `edge>50` = **480** |
+
+*Chỉ số `edge>50` (hàm `_edge_count` trong `test_real_images`): với mỗi chiều của ảnh, lấy sai phân $|\Delta|$, lấy cực đại dọc theo trục đầu của mảng sai phân, đếm số vị trí vượt 50 rồi cộng kết quả hai chiều — càng lớn thì ảnh càng nhiều chi tiết cạnh.*
 
 **Bảng 3.1b — 4 mask cố định (`data/masks/`)**
 

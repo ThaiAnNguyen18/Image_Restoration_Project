@@ -18,7 +18,7 @@
 - `image3_real_smooth.png`: [Morning mist on lake.jpg](https://commons.wikimedia.org/wiki/File:Morning_mist_on_lake.jpg) — tác giả Rosendahl (Wikimedia Commons), license **Public domain** (không bắt buộc ghi công); tải ngày 2026-12-03; ảnh gốc 1280×960 px.
 - `image4_real_edges.png`: [Red-brick-wall-texture-clean.jpg](https://commons.wikimedia.org/wiki/File:Red-brick-wall-texture-clean.jpg) — tác giả MartinThoma (Wikimedia Commons), license **CC0** (không bắt buộc ghi công); tải ngày 2026-12-03; ảnh gốc 2560×1920 px.
 - Quy tắc cắt tái lập (deterministic): chuyển grayscale → duyệt cửa sổ 256×256 với bước 8 px → chọn cửa sổ có số pixel nhảy |Δ| > 50 cực trị **min** (ảnh mượt) / **max** (ảnh nhiều cạnh), hòa bằng thì lấy cửa sổ trái-trên cùng. Thực hiện bởi `scripts/prepare_real_images.py`.
-- Đối chiếu với test `test_real_images`: số pixel `edge>50` = **0** (ảnh mượt) và **480** (ảnh nhiều cạnh). Chạy lại: `.venv/Scripts/python.exe scripts/prepare_real_images.py`.
+- Đối chiếu với test `test_real_images`: chỉ số `edge>50` = **0** (ảnh mượt) và **480** (ảnh nhiều cạnh) — với mỗi chiều, lấy sai phân |Δ|, lấy cực đại dọc trục đầu rồi đếm phần tử vượt 50, cộng cả hai chiều (hàm `_edge_count`). Chạy lại: `.venv/Scripts/python.exe scripts/prepare_real_images.py`.
 
 ## 2. Mask cố định (`data/masks/`)
 
