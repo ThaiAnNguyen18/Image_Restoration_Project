@@ -78,6 +78,24 @@ def test_images_smooth_vs_edges():
     assert e2 >= 500                             # ảnh 2 nhiều rìa sắc nét
 
 
+def _edge_count(a: np.ndarray) -> int:
+    """Đếm 'năng lượng cạnh': số cột có nhảy |Δ| > 50 theo trục dọc + theo trục ngang."""
+    d = np.abs(np.diff(a, axis=0)).max(axis=0)
+    e = np.abs(np.diff(a, axis=1)).max(axis=0)
+    return int((d > 50).sum() + (e > 50).sum())
+
+
+def test_real_images():
+    i3 = load_grayscale("data/original/image3_real_smooth.png")
+    i4 = load_grayscale("data/original/image4_real_edges.png")
+    for a in (i3, i4):
+        assert a.dtype == np.float64 and a.shape == (256, 256)
+        assert 0.0 <= a.min() and a.max() <= 255.0
+    assert _edge_count(i3) <= 10      # đo thực tế trên bản cắt đã duyệt: 0
+    assert _edge_count(i4) >= 400     # đo thực tế trên bản cắt đã duyệt: 480
+    assert _edge_count(i4) > 10 * max(_edge_count(i3), 1)
+
+
 def test_tn1_masks_fixed():
     specs = [("mask_scratch_2x50.npy", 100, (slice(127, 129), slice(103, 153))),
              ("mask_sq_10x10.npy", 100, (slice(123, 133), slice(123, 133))),
@@ -134,7 +152,7 @@ def test_mask_nonpositive_size():
 def run_tests():
     test_square_mask(); test_scratch_mask(); test_edge_guard()
     test_load_grayscale_rgb(); test_save_image_clips_and_rounds(); test_restore_pixels()
-    test_images_smooth_vs_edges(); test_tn1_masks_fixed()
+    test_images_smooth_vs_edges(); test_real_images(); test_tn1_masks_fixed()
     test_restore_pixels_guards(); test_save_image_mode_l(); test_mask_nonpositive_size()
     print("ALL IMAGE/MASK TESTS PASSED!")
 
