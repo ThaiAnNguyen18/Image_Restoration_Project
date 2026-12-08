@@ -1,0 +1,114 @@
+# Mục 4. Phân tích kết quả thực nghiệm TN1 và TN3
+
+> Bản nháp. Số liệu lấy từ `results/tables/TN1_summary.csv` và
+> `results/tables/TN3_summary.csv` sau khi chạy lại toàn bộ notebook.
+
+## 4.1. Cấu hình chung
+
+Hai thí nghiệm dưới đây dùng cùng một bộ giải Gauss–Seidel (GS) trên hệ
+phương trình thưa sinh bởi sơ đồ 5 điểm cho phương trình Laplace rời rạc,
+với ảnh đầu vào là `image1_smooth.png` (256×256). Các tham số chung:
+
+| Tham số | Giá trị |
+|---|---|
+| Dung sai tương đối | `TOL = 1e-4` |
+| Số vòng lặp tối đa | `max_iter = 10000` |
+| Khởi tạo | `boundary_mean` |
+| Điều kiện dừng | `r_rel <= TOL` |
+| Thời gian | trung vị của 5 lần chạy |
+
+Thí nghiệm TN1 thay đổi kích thước vùng hỏng (số ẩn của hệ), giữ nguyên
+dung sai. Thí nghiệm TN3 thay đổi dung sai, giữ nguyên vùng hỏng hình
+vuông 10×10. Cách tách biến này cho phép quy ảnh hưởng của từng yếu tố
+về đúng một tham số.
+
+## 4.2. TN1 — Ảnh hưởng của kích thước vùng hỏng
+
+| Mask | Số ẩn `n` | Vòng lặp | Thời gian (ms) | `r_rel` | `e_ref` | PSNR (dB) | PSNR baseline (dB) | ΔPSNR (dB) |
+|---|---|---|---|---|---|---|---|---|
+| 2×50 | 100 | 13 | 1,6 | 7,54e-5 | 0,014 | 58,19 | 30,57 | +27,62 |
+| 10×10 | 100 | 42 | 5,1 | 9,88e-5 | 0,138 | 50,85 | 25,75 | +25,10 |
+| 30×30 | 900 | 186 | 581 | 9,97e-5 | 1,001 | 34,36 | 16,80 | +17,55 |
+
+Ba quan sát chính:
+
+1. **Số vòng lặp tăng nhanh hơn số ẩn.** Từ 10×10 lên 30×30, số ẩn tăng
+   9 lần nhưng số vòng lặp chỉ tăng 4,4 lần (42 → 186). Xu hướng này phù
+   hợp với việc bán kính phổ của ma trận lặp tiến dần về 1 khi miền tính
+   toán lớn lên: miền càng rộng thì thông tin từ biên càng lâu lan tới
+   tâm, nên GS cần nhiều bước lặp hơn để san phẳng nghiệm. So sánh 2×50
+   với 10×10 (cùng 100 ẩn nhưng 13 so với 42 vòng) cho thấy hình dạng
+   vùng hỏng quan trọng không kém kích thước: vùng dài và mảnh hội tụ
+   nhanh hơn vùng vuông cùng diện tích.
+
+2. **Chất lượng ảnh giảm khi vùng hỏng lớn.** PSNR giảm từ 58,19 dB
+   xuống 34,36 dB. Nguyên nhân là số điểm phải nội suy tăng, trong khi
+   thông tin biên không tăng tương ứng; `e_ref` (sai số so với nghiệm
+   tham chiếu) tăng từ 0,014 lên 1,001, tức khoảng một mức xám.
+
+3. **GS vượt baseline rất xa, nhưng cần đọc con số này đúng.** Baseline
+   `boundary_mean` chỉ điền giá trị trung bình biên vào mọi điểm chưa
+   biết, không có bước lặp nào. Vì vậy ΔPSNR 17–28 dB không phải bằng
+   chứng "GS thắng một thuật toán khác", mà là bằng chứng "lặp có ý
+   nghĩa hơn điền hằng số". Khi viết báo cáo cần giữ đúng mức phát biểu
+   này.
+
+## 4.3. Kiểm chứng cấu hình 30×30 ở `TOL = 1e-5`
+
+| Mask | Vòng lặp | `r_rel` | `e_ref` | `converged` | Thời gian (ms) |
+|---|---|---|---|---|---|
+| 30×30 @ 1e-5 | 342 | 9,98e-6 | 0,155 | True | 1071 |
+
+Kết quả này xác nhận hai điều. Thứ nhất, cấu hình khó nhất trong kế
+hoạch vẫn hội tụ, và `max_iter = 10000` là dư thừa (chỉ dùng 3,4% ngân
+sách vòng lặp). Thứ hai, `e_ref` giảm từ 1,001 xuống 0,155 khi siết
+dung sai ba bậc, tức sai số so với nghiệm tham chiếu giảm theo, dù
+chậm hơn tốc độ giảm của `r_rel`.
+
+## 4.4. TN3 — Ảnh hưởng của dung sai
+
+| Dung sai | Vòng lặp | `r_rel` | PSNR (dB) | PSNR tham chiếu (dB) |
+|---|---|---|---|---|
+| 1e-2 | 7 | 8,60e-3 | 38,16 | 51,69 |
+| 1e-3 | 20 | 9,81e-4 | 47,45 | 51,69 |
+| 1e-4 | 42 | 9,88e-5 | 50,85 | 51,69 |
+| 1e-5 | 70 | 9,75e-6 | 51,60 | 51,69 |
+
+Nhận xét:
+
+1. Số vòng lặp tăng gần tuyến tính theo số bậc dung sai được siết
+   (7 → 20 → 42 → 70). Đây là hành vi điển hình của GS: để giảm phần dư
+   thêm một bậc độ lớn cần thêm một lượng vòng lặp xấp xỉ hằng số, phù
+   hợp với tốc độ hội tụ hình học của phương pháp.
+
+2. PSNR tăng nhanh ở hai mức dung sai đầu (38,16 → 47,45 dB) rồi chững
+   lại (50,85 → 51,60 dB). Đường PSNR tiến sát giá trị tham chiếu
+   51,69 dB, là PSNR của nghiệm hệ phương trình đầy đủ giải bằng phương
+   pháp trực tiếp.
+
+3. Điểm chững này không phải lỗi của GS mà là **giới hạn của mô hình**:
+   nghiệm đúng của hệ Laplace rời rạc vốn đã khác ảnh gốc, nên dù siết
+   dung sai tới 0, PSNR cũng không vượt 51,69 dB. Kết luận đúng là
+   "GS tiến tới nghiệm mô hình", không phải "dung sai càng nhỏ ảnh càng
+   đẹp mãi".
+
+## 4.5. Ghi chú về khả năng tái lập
+
+Toàn bộ notebook được chạy lại độc lập trên một máy khác. Các cột
+`iterations`, `converged`, `r_rel`, `e_ref`, `mse_mask`, `psnr_mask_db`
+và các giá trị baseline trùng khớp tới chữ số có nghĩa; chỉ cột thời
+gian `median_time_s` thay đổi (ví dụ 30×30: 0,24 s so với 0,58 s). Điều
+này cho thấy kết quả số học của solver là tất định, không phụ thuộc môi
+trường chạy, còn thời gian đo chỉ mang ý nghĩa tương đối giữa các cấu
+hình trên cùng một máy.
+
+## 4.6. Kết luận
+
+- Số vòng lặp của GS tăng theo kích thước vùng hỏng và theo độ siết
+  dung sai, đúng như dự đoán từ phổ của ma trận lặp.
+- Chất lượng khôi phục giảm khi vùng hỏng lớn, và bị chặn trên bởi chất
+  lượng nghiệm mô hình chứ không bởi dung sai.
+- Phần dư tương đối nhỏ không đồng nghĩa sai số nghiệm nhỏ: ở 30×30 với
+  `TOL = 1e-4`, `r_rel` cỡ 1e-4 nhưng `e_ref` xấp xỉ 1,0 mức xám.
+- Cấu hình 30×30 @ `TOL = 1e-5` hội tụ sau 342 vòng, thấp hơn nhiều so
+  với `max_iter = 10000`.
