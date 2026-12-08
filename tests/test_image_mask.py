@@ -6,6 +6,7 @@ from PIL import Image
 
 from src.mask import create_square_mask, create_scratch_mask
 from src.image_processing import load_grayscale, save_image, restore_pixels
+from src.laplace_model import build_system
 
 
 def test_square_mask():
@@ -78,6 +79,24 @@ def test_images_smooth_vs_edges():
     assert e2 >= 500                             # ảnh 2 nhiều rìa sắc nét
 
 
+def _edge_count(a: np.ndarray) -> int:
+    """Đếm 'năng lượng cạnh': với mỗi trục sai phân, lấy cực đại dọc trục đầu rồi đếm phần tử > 50; cộng cả hai trục."""
+    d = np.abs(np.diff(a, axis=0)).max(axis=0)
+    e = np.abs(np.diff(a, axis=1)).max(axis=0)
+    return int((d > 50).sum() + (e > 50).sum())
+
+
+def test_real_images():
+    i3 = load_grayscale("data/original/image3_real_smooth.png")
+    i4 = load_grayscale("data/original/image4_real_edges.png")
+    for a in (i3, i4):
+        assert a.dtype == np.float64 and a.shape == (256, 256)
+        assert 0.0 <= a.min() and a.max() <= 255.0
+    assert _edge_count(i3) <= 10      # đo thực tế trên bản cắt đã duyệt: 0
+    assert _edge_count(i4) >= 400     # đo thực tế trên bản cắt đã duyệt: 480
+    assert _edge_count(i4) > 10 * max(_edge_count(i3), 1)
+
+
 def test_tn1_masks_fixed():
     specs = [("mask_scratch_2x50.npy", 100, (slice(127, 129), slice(103, 153))),
              ("mask_sq_10x10.npy", 100, (slice(123, 133), slice(123, 133))),
@@ -87,6 +106,18 @@ def test_tn1_masks_fixed():
         assert m.dtype == np.uint8 and m.shape == (256, 256)
         assert set(np.unique(m).tolist()) <= {0, 1} and m.sum() == n
         assert m[region].sum() == n               # đúng vị trí căn giữa, lệch 1 pixel cũng fail
+
+
+def test_mask_realistic():
+    m = np.load("data/masks/mask_realistic.npy")
+    assert m.dtype == np.uint8 and m.shape == (256, 256)
+    assert set(np.unique(m).tolist()) <= {0, 1}
+    assert m.sum() >= 50
+    assert m[0, :].sum() == 0 and m[-1, :].sum() == 0
+    assert m[:, 0].sum() == 0 and m[:, -1].sum() == 0   # không chạm mép ảnh
+    A, b, unknown = build_system(np.zeros((256, 256), dtype=np.float64), m)
+    assert A.shape == (int(m.sum()), int(m.sum()))
+    assert len(unknown) == int(m.sum())
 
 
 def test_restore_pixels_guards():
@@ -134,8 +165,9 @@ def test_mask_nonpositive_size():
 def run_tests():
     test_square_mask(); test_scratch_mask(); test_edge_guard()
     test_load_grayscale_rgb(); test_save_image_clips_and_rounds(); test_restore_pixels()
-    test_images_smooth_vs_edges(); test_tn1_masks_fixed()
+    test_images_smooth_vs_edges(); test_real_images(); test_tn1_masks_fixed()
     test_restore_pixels_guards(); test_save_image_mode_l(); test_mask_nonpositive_size()
+    test_mask_realistic()
     print("ALL IMAGE/MASK TESTS PASSED!")
 
 
