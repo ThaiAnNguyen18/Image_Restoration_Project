@@ -36,8 +36,9 @@ TN3 (mask 10×10):
 | 1e-4 | 42 | 50,85 |
 | 1e-5 | 70 | 51,60 |
 
-Kiểm chứng bổ sung: mask 30×30 ở `TOL = 1e-5` hội tụ sau 342 vòng,
-`r_rel = 9,98e-6`, thấp hơn nhiều so với `max_iter = 10000`.
+Kiểm chứng ngưỡng vòng lặp: mask 30×30 ở `TOL = 1e-5` hội tụ sau 342
+vòng, `r_rel = 9,977e-6`. Chạy trực tiếp với `max_iter = 1000` vẫn cho
+`converged = True`, tức ngưỡng 1000 **đủ dùng** (34,2% ngân sách).
 
 Kết quả chạy lại trùng khớp với số liệu nhóm đã có; chỉ thời gian đo
 thay đổi theo máy.

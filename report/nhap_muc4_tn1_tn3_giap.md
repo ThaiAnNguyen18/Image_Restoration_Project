@@ -59,11 +59,21 @@ Ba quan sát chính:
 |---|---|---|---|---|---|
 | 30×30 @ 1e-5 | 342 | 9,98e-6 | 0,155 | True | 1071 |
 
-Kết quả này xác nhận hai điều. Thứ nhất, cấu hình khó nhất trong kế
-hoạch vẫn hội tụ, và `max_iter = 10000` là dư thừa (chỉ dùng 3,4% ngân
-sách vòng lặp). Thứ hai, `e_ref` giảm từ 1,001 xuống 0,155 khi siết
-dung sai ba bậc, tức sai số so với nghiệm tham chiếu giảm theo, dù
-chậm hơn tốc độ giảm của `r_rel`.
+Kết quả này xác nhận ba điều.
+
+Thứ nhất, cấu hình khó nhất trong kế hoạch vẫn hội tụ trong ngân sách
+vòng lặp nhỏ. Chạy riêng cùng cấu hình với `max_iter = 1000` cho kết quả
+`converged = True`, 342 vòng, `r_rel = 9,977e-6`, tức chỉ dùng 34,2%
+ngân sách. Như vậy `max_iter = 1000` **đã đủ** cho yêu cầu hội tụ, còn
+`max_iter = 10000` là dư rất nhiều (3,4%).
+
+Thứ hai, `e_ref` giảm từ 1,001 xuống 0,155 khi siết dung sai ba bậc, tức
+sai số so với nghiệm tham chiếu giảm theo, dù chậm hơn tốc độ giảm của
+`r_rel`.
+
+Thứ ba, thời gian chạy đo được dao động giữa các lần (402–1071 ms) do
+tải máy, nên chỉ nên so sánh tương đối giữa các cấu hình trên cùng một
+lần đo.
 
 ## 4.4. TN3 — Ảnh hưởng của dung sai
 
