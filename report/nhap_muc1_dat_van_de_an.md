@@ -17,8 +17,8 @@ $$u(i,j) = \frac{u(i-1,j) + u(i+1,j) + u(i,j-1) + u(i,j+1)}{4}$$
 
 **Ba mục tiêu cụ thể:**
 1. Mô hình hóa bài toán nội suy vùng ảnh khuyết thành hệ phương trình tuyến tính thưa $Ax = b$ lưu trữ theo cấu trúc ma trận thưa CSR (`Compressed Sparse Row`).
-2. Tự cài đặt bộ giải lặp Gauss–Seidel trực tiếp trên cấu trúc CSR, xây dựng các chế độ khởi tạo $x^{(0)}$ và kiểm chứng độ chính xác thông qua bộ test giải tay $2 \times 2$ cùng nghiệm tham chiếu `spsolve`.
-3. Triển khai 3 kịch bản thực nghiệm có chủ đích (**TN1, TN2, TN3**) cùng kiểm chứng bổ sung trên Ảnh 2 (nhiều cạnh sắc nét) để đối chiếu thực nghiệm với lý thuyết hội tụ.
+2. Tự cài đặt bộ giải lặp Gauss–Seidel trực tiếp trên cấu trúc CSR, xây dựng các chế độ khởi tạo $x^{(0)}$ và kiểm chứng độ chính xác thông qua bộ test giải tay $2 \times 2$, nghiệm tham chiếu `spsolve` và kiểm thử tích hợp trên ảnh $256 \times 256$.
+3. Triển khai 3 kịch bản thực nghiệm có chủ đích (**TN1, TN2, TN3**), mở rộng đánh giá trên ảnh tổng hợp nhiều cạnh sắc nét (Ảnh 2) cùng bộ ảnh thực tế (`image3_real_smooth`, `image4_real_edges`) với mặt nạ hư hại thực tế (`mask_realistic`), đồng thời đối chiếu với phương pháp cơ sở (baseline) và phân tích bán kính phổ $\rho(T_{GS})$ để liên kết thực nghiệm với lý thuyết hội tụ.
 
 ---
 
