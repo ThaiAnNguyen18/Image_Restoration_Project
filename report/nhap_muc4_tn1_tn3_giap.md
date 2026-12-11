@@ -1,7 +1,8 @@
 # Mục 4. Phân tích kết quả thực nghiệm TN1 và TN3
 
-> Bản nháp. Số liệu lấy từ `results/tables/TN1_summary.csv` và
-> `results/tables/TN3_summary.csv` sau khi chạy lại toàn bộ notebook.
+> Bản thảo Mục 4. Số liệu lấy từ `results/tables/TN1_summary.csv`,
+> `results/tables/TN3_summary.csv` và `results/tables/spectral_radius_comparison.csv`
+> sau khi chạy lại notebook.
 
 ## 4.1. Cấu hình chung
 
@@ -26,13 +27,13 @@ về đúng một tham số.
 
 | Mask | Số ẩn `n` | Vòng lặp | Thời gian (ms) | `r_rel` | `e_ref` | PSNR (dB) | PSNR baseline (dB) | ΔPSNR (dB) |
 |---|---|---|---|---|---|---|---|---|
-| 2×50 | 100 | 13 | 1,6 | 7,54e-5 | 0,014 | 58,19 | 30,57 | +27,62 |
-| 10×10 | 100 | 42 | 5,1 | 9,88e-5 | 0,138 | 50,85 | 25,75 | +25,10 |
-| 30×30 | 900 | 186 | 581 | 9,97e-5 | 1,001 | 34,36 | 16,80 | +17,55 |
+| 2×50 | 100 | 13 | 1,56 | 7,54e-5 | 0,014 | 58,19 | 30,57 | +27,62 |
+| 10×10 | 100 | 42 | 6,00 | 9,88e-5 | 0,138 | 50,85 | 25,75 | +25,10 |
+| 30×30 | 900 | 186 | 240,3 | 9,97e-5 | 1,001 | 34,36 | 16,80 | +17,55 |
 
 Ba quan sát chính:
 
-1. **Số vòng lặp tăng nhanh hơn số ẩn.** Từ 10×10 lên 30×30, số ẩn tăng
+1. **Số vòng lặp tăng chậm hơn số ẩn.** Từ 10×10 lên 30×30, số ẩn tăng
    9 lần nhưng số vòng lặp chỉ tăng 4,4 lần (42 → 186). Xu hướng này phù
    hợp với việc bán kính phổ của ma trận lặp tiến dần về 1 khi miền tính
    toán lớn lên: miền càng rộng thì thông tin từ biên càng lâu lan tới
@@ -53,7 +54,41 @@ Ba quan sát chính:
    nghĩa hơn điền hằng số". Khi viết báo cáo cần giữ đúng mức phát biểu
    này.
 
-## 4.3. Kiểm chứng cấu hình 30×30 ở `TOL = 1e-5`
+## 4.3. Bán kính phổ và tốc độ hội tụ
+
+Với vùng khuyết dạng lưới chữ nhật $m_1 \times m_2$ và điều kiện biên
+Dirichlet, bán kính phổ của ma trận lặp Gauss–Seidel là
+
+$$\rho(T_{GS}) =
+\left[\frac{1}{2}\left(\cos\frac{\pi}{m_1+1}
++ \cos\frac{\pi}{m_2+1}\right)\right]^2,$$
+
+rút gọn thành $\rho(T_{GS}) = \cos^2\left(\frac{\pi}{m+1}\right)$ cho lưới
+vuông $m \times m$. Bán kính phổ càng gần 1 thì hội tụ càng chậm.
+
+| Mask | Lưới | Vòng lặp @1e-5 | Vòng lặp @1e-10 | ρ lý thuyết | ρ thực nghiệm (10 bước cuối) | Lệch tương đối | Vòng/decade lý thuyết | Vòng/decade thực nghiệm |
+|---|---|---|---|---|---|---|---|---|
+| 2×50 | 2×50 | 17 | 38 | 0,561078 | 0,581492 | 3,638% | 3,984 | 4,247 |
+| 10×10 | 10×10 | 70 | 209 | 0,920627 | 0,920627 | 0,000006% | 27,842 | 27,842 |
+| 30×30 | 30×30 | 342 | 1459 | 0,989765 | 0,989765 | 0,000006% | 223,818 | 223,816 |
+
+Ba nhận xét:
+
+1. Với hai mask vuông, bán kính phổ thực nghiệm trùng khớp lý thuyết tới
+   sai lệch tương đối cỡ $6 \times 10^{-6}\%$. Đây là bằng chứng định lượng
+   rằng bộ giải Gauss–Seidel cài đặt đúng và đang hội tụ theo đúng tốc độ
+   tiệm cận của ma trận lặp.
+2. Mask 2×50 lệch khoảng 3,6%. Nguyên nhân là vết xước chỉ cần 38 vòng để
+   đạt `TOL = 1e-10`, chưa đủ dài để pha quá độ tắt hẳn trước khi bước vào
+   vùng tiệm cận đơn trị; vì vậy tỉ số phần dư cuối chưa tiến sát bán kính
+   phổ lý thuyết.
+3. Số vòng trên mỗi decade tăng từ 27,84 (10×10) lên 223,82 (30×30), tức
+   khoảng 8 lần. Điều này giải thích vì sao vùng khuyết lớn hơn hội tụ chậm
+   hơn rõ rệt: thông tin từ biên cần nhiều vòng hơn để lan tới tâm vùng
+   khuyết. Số vòng thực đo tại `TOL = 1e-4` chỉ tăng 4,4 lần (42 → 186) vì
+   còn chịu ảnh hưởng của hằng số và pha quá độ, chưa phải tốc độ tiệm cận.
+
+## 4.4. Kiểm chứng cấu hình 30×30 ở `TOL = 1e-5`
 
 | Mask | Vòng lặp | `r_rel` | `e_ref` | `converged` | Thời gian (ms) |
 |---|---|---|---|---|---|
@@ -75,7 +110,7 @@ Thứ ba, thời gian chạy đo được dao động giữa các lần (402–1
 tải máy, nên chỉ nên so sánh tương đối giữa các cấu hình trên cùng một
 lần đo.
 
-## 4.4. TN3 — Ảnh hưởng của dung sai
+## 4.5. TN3 — Ảnh hưởng của dung sai
 
 | Dung sai | Vòng lặp | `r_rel` | PSNR (dB) | PSNR tham chiếu (dB) |
 |---|---|---|---|---|
@@ -95,6 +130,9 @@ Nhận xét:
    lại (50,85 → 51,60 dB). Đường PSNR tiến sát giá trị tham chiếu
    51,69 dB, là PSNR của nghiệm hệ phương trình đầy đủ giải bằng phương
    pháp trực tiếp.
+   Cụ thể, $MSE_{mask}$ giảm từ 0,5346 xuống 0,4497 khi siết `TOL` từ
+   $10^{-4}$ xuống $10^{-5}$, nhưng không thể xuống dưới $MSE_{ref} = 0,4410$
+   của nghiệm mô hình; tương ứng PSNR bị chặn trên bởi 51,69 dB.
 
 3. Điểm chững này không phải lỗi của GS mà là **giới hạn của mô hình**:
    nghiệm đúng của hệ Laplace rời rạc vốn đã khác ảnh gốc, nên dù siết
@@ -102,17 +140,18 @@ Nhận xét:
    "GS tiến tới nghiệm mô hình", không phải "dung sai càng nhỏ ảnh càng
    đẹp mãi".
 
-## 4.5. Ghi chú về khả năng tái lập
+## 4.6. Ghi chú về khả năng tái lập
 
-Toàn bộ notebook được chạy lại độc lập trên một máy khác. Các cột
-`iterations`, `converged`, `r_rel`, `e_ref`, `mse_mask`, `psnr_mask_db`
+Toàn bộ notebook được chạy lại độc lập trên một nhánh review riêng,
+với notebook được chạy lại từ đầu.
+Các cột `iterations`, `converged`, `r_rel`, `e_ref`, `mse_mask`, `psnr_mask_db`
 và các giá trị baseline trùng khớp tới chữ số có nghĩa; chỉ cột thời
 gian `median_time_s` thay đổi (ví dụ 30×30: 0,24 s so với 0,58 s). Điều
 này cho thấy kết quả số học của solver là tất định, không phụ thuộc môi
 trường chạy, còn thời gian đo chỉ mang ý nghĩa tương đối giữa các cấu
 hình trên cùng một máy.
 
-## 4.6. Kết luận
+## 4.7. Kết luận
 
 - Số vòng lặp của GS tăng theo kích thước vùng hỏng và theo độ siết
   dung sai, đúng như dự đoán từ phổ của ma trận lặp.
