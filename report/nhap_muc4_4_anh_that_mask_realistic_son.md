@@ -20,6 +20,11 @@ xước cong thực tế (`mask_realistic.npy`, 389 pixel khuyết). Tham số c
 | Thời gian | trung vị của 5 lần chạy |
 | PSNR / MSE | chỉ tính trên các pixel có `mask == 1` |
 
+Nguồn hai ảnh thật: *Morning mist on lake* (Rosendahl, Wikimedia Commons
+— **Public domain**) và *Red-brick-wall-texture-clean* (MartinThoma,
+Wikimedia Commons — **CC0**); URL, ngày tải và quy tắc cắt 256×256 ghi tại
+`data/SOURCES.md`.
+
 ## 4.4.2 Kết quả trên ảnh thật
 
 | Cấu hình | Số ẩn `n` | Vòng lặp | PSNR (dB) | PSNR baseline (dB) | ΔPSNR (dB) |
@@ -33,7 +38,12 @@ xước cong thực tế (`mask_realistic.npy`, 389 pixel khuyết). Tham số c
 1. **Vùng nền mượt được khôi phục xuất sắc.** Cả ảnh thật lẫn ảnh tự sinh
    đều đạt 54–57 dB chỉ sau 10–16 vòng lặp: trong vùng gần như không đổi
    độ sáng, quy tắc trung bình 4 lân cận là xấp xỉ rất tốt nên GS hội tụ
-   nhanh và nghiệm gần đúng giá trị thật.
+   nhanh và nghiệm gần đúng giá trị thật. Lượng hóa bằng bán kính phổ:
+   với `mask_realistic` (389 ẩn) ρ(T_GS) ≈ **0,554**, thấp hơn nhiều so
+   với ô vuông 10×10 (ρ = 0,9206) — vết xước mảnh nên mọi ẩn đều kề điểm
+   ảnh lành, thông tin lan rất nhanh nên chỉ cần 10 vòng. *(ρ tính trực
+   tiếp từ trị riêng của T_GS; `spectral_radius_comparison.csv` chưa có
+   dòng `mask_realistic`.)*
 2. **Vùng có cạnh rơi mạnh.** Cùng solver, cùng tham số, ảnh gạch chỉ đạt
    25,63 dB (vuông 10×10) và 28,93 dB (mask thật) — thấp hơn 26–29 dB so
    với vùng mượt. So sánh trực tiếp trong `results/restored_images/
