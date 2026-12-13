@@ -57,11 +57,6 @@ GRID_KNOWN = RGBColor(0xD9, 0xD9, 0xD9)
 GRID_UNKNOWN = RGBColor(0xC0, 0x00, 0x00)
 
 
-def fmt(v: float, d: int = 2) -> str:
-    """Số kiểu Việt Nam: 54.19 -> '54,19'."""
-    return f"{v:.{d}f}".replace(".", ",")
-
-
 def sci(v: float) -> str:
     """Khoa học kiểu Việt Nam: 0.021 -> '2,1e-2'."""
     mant, e = f"{v:.1e}".split("e")
@@ -164,11 +159,13 @@ def add_table(slide, x, y, w, h, data, col_w, font=11):
 
 def pic_fit(slide, src, x, y, max_w, max_h):
     """Nhúng ảnh co vừa khung, giữ tỷ lệ, căn giữa khung."""
-    img = Image.open(src)
+    payload = str(src) if isinstance(src, Path) else src
+    if not Path(payload).exists():
+        raise FileNotFoundError(f"Thiếu ảnh nguồn cho slide: {payload}")
+    img = Image.open(payload)
     iw, ih = img.size
     scale = min(max_w / iw, max_h / ih)
     w, h = iw * scale, ih * scale
-    payload = str(src) if isinstance(src, Path) else src
     return slide.shapes.add_picture(
         payload, Inches(x + (max_w - w) / 2), Inches(y + (max_h - h) / 2),
         width=Inches(w))
