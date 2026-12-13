@@ -1,0 +1,5 @@
+mask_name,n_unknowns,iters_tol_1e4,converged,rho_gs_exact,norm_A_inv_inf,cond_inf,e_ref_actual,e_ref_bound,A_nnz,lu_nnz_natural,lu_nnz_colamd,spsolve_median_ms,gs_median_ms
+scratch_2x50,100,13,True,0.561078,1.0,7.0,0.013568,0.01779,396,5298,594,0.072,2.139
+square_10x10,100,42,True,0.920627,8.7329,69.86,0.138045,0.200971,460,2018,1526,0.137,7.753
+square_30x30,900,186,True,0.989765,70.6153,564.92,1.001492,2.2891,4380,54058,30338,2.048,447.665
+mask_realistic,389,16,True,0.554107,1.1221,8.98,0.023899,0.033398,1399,4728,2022,0.906,37.41

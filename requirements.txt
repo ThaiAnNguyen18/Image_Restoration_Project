@@ -3,3 +3,4 @@ scipy
 pillow
 matplotlib
 jupyter
+psutil
