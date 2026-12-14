@@ -40,7 +40,6 @@ def main() -> None:
             lambda: gauss_seidel(A_csr, b, x0=x0, tol=1e-4, max_iter=10000), repeats=5
         )
 
-        # Ma trận lặp Gauss-Seidel chính xác: T_GS = -(D + L)^{-1} U
         Ad = A_csr.toarray()
         D = np.diag(np.diag(Ad))
         L = np.tril(Ad, -1)
@@ -48,17 +47,16 @@ def main() -> None:
         T_gs = np.linalg.solve(D + L, -U)
         rho_gs = float(np.max(np.abs(np.linalg.eigvals(T_gs))))
 
-        # Chuẩn nghịch đảo, số điều kiện và chặn sai số lý thuyết
         inv_norm = float(np.linalg.norm(np.linalg.inv(Ad), np.inf))
         cond_inf = float(np.linalg.norm(Ad, np.inf) * inv_norm)
         r_inf = float(np.linalg.norm(b - A_csr.dot(x_gs), np.inf))
         e_ref = compute_solution_error(x_gs, x_ref)
         err_bound = inv_norm * r_inf
 
-        # Đếm fill-in của SuperLU
         A_csc = A_csr.tocsc()
-        lu_nat = splu(A_csc, permc_spec="NATURAL")
+        lu_mmd = splu(A_csc, permc_spec="MMD_AT_PLUS_A")
         lu_col = splu(A_csc, permc_spec="COLAMD")
+        lu_nat = splu(A_csc, permc_spec="NATURAL")
 
         row = {
             "mask_name": name,
@@ -71,17 +69,16 @@ def main() -> None:
             "e_ref_actual": round(e_ref, 6),
             "e_ref_bound": round(err_bound, 6),
             "A_nnz": int(A_csr.nnz),
-            "lu_nnz_natural": int(lu_nat.L.nnz + lu_nat.U.nnz),
+            "lu_nnz_mmd_at_plus_a": int(lu_mmd.L.nnz + lu_mmd.U.nnz),
             "lu_nnz_colamd": int(lu_col.L.nnz + lu_col.U.nnz),
+            "lu_nnz_natural": int(lu_nat.L.nnz + lu_nat.U.nnz),
             "spsolve_median_ms": round(t_spsolve_ms, 3),
             "gs_median_ms": round(t_gs_ms, 3),
         }
         rows.append(row)
         print(
-            f"{name:15s} | n={row['n_unknowns']:3d} | rho={row['rho_gs_exact']:.6f} | "
-            f"K_inf={row['cond_inf']:6.2f} | e_ref={row['e_ref_actual']:.4f} <= {row['e_ref_bound']:.4f} | "
-            f"nnz={row['A_nnz']} -> LU({row['lu_nnz_colamd']}/{row['lu_nnz_natural']}) | "
-            f"spsolve={row['spsolve_median_ms']:.2f}ms vs GS={row['gs_median_ms']:.2f}ms"
+            f"{name:15s} | nnz={row['A_nnz']} -> LU(MMD={row['lu_nnz_mmd_at_plus_a']}, "
+            f"COLAMD={row['lu_nnz_colamd']}, NAT={row['lu_nnz_natural']})"
         )
 
     out_path = "results/tables/theory_diagnostics.csv"
@@ -89,7 +86,7 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"\nSaved: {out_path}")
+    print(f"Saved: {out_path}")
 
 
 if __name__ == "__main__":
